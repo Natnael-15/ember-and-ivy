@@ -13,14 +13,25 @@ import { Sparkles } from 'lucide-react';
 export default function App() {
   const [currentView, setCurrentView] = useState('home');
   const [showPreloader, setShowPreloader] = useState(true);
+  const [preloaderFadeOut, setPreloaderFadeOut] = useState(false);
   const [showNotification, setShowNotification] = useState(true);
 
   // Dissolve preloader after brief cinematic pause
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setShowPreloader(false);
+    // Start fading out/sliding up after 2200ms
+    const fadeTimer = setTimeout(() => {
+      setPreloaderFadeOut(true);
     }, 2200);
-    return () => clearTimeout(timer);
+
+    // Unmount completely after transition completes (fade duration: 1000ms)
+    const unmountTimer = setTimeout(() => {
+      setShowPreloader(false);
+    }, 3200);
+
+    return () => {
+      clearTimeout(fadeTimer);
+      clearTimeout(unmountTimer);
+    };
   }, []);
 
   // View renderer based on current selection
@@ -50,8 +61,14 @@ export default function App() {
       
       {/* 1. App Introduction Preloader overlay (Apple-luxury style) */}
       {showPreloader && (
-        <div className="fixed inset-0 z-[9999] bg-[#0e0f0f] flex flex-col items-center justify-center transition-all duration-1000 ease-out">
-          <div className="text-center space-y-4 animate-pulse">
+        <div 
+          className={`fixed inset-0 z-[9999] bg-[#0e0f0f] flex flex-col items-center justify-center transition-all duration-1000 ease-in-out ${
+            preloaderFadeOut 
+              ? 'opacity-0 -translate-y-full pointer-events-none' 
+              : 'opacity-100 translate-y-0'
+          }`}
+        >
+          <div className={`text-center space-y-4 transition-all duration-1000 ${preloaderFadeOut ? 'scale-95 opacity-0' : 'scale-100 opacity-100'}`}>
             <div className="flex justify-center items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-gold animate-bounce"></span>
               <span className="font-serif text-2xl sm:text-3xl font-bold tracking-[0.3em] text-ivory">
