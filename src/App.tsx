@@ -7,6 +7,7 @@ import GallerySection from './components/GallerySection';
 import StorySection from './components/StorySection';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
+import FireFeastSection from './components/FireFeastSection';
 import { Sparkles } from 'lucide-react';
 
 export default function App() {
@@ -31,6 +32,8 @@ export default function App() {
         return <MenuSection />;
       case 'reservations':
         return <ReservationsSection />;
+      case 'fire-feast':
+        return <FireFeastSection setCurrentView={setCurrentView} />;
       case 'gallery':
         return <GallerySection />;
       case 'story':
@@ -67,13 +70,16 @@ export default function App() {
         <div id="top-notification-ribbon" className="bg-deepgreen text-ivory border-b border-gold/15 py-2 px-6 flex items-center justify-between text-center select-none fixed top-0 left-0 w-full z-[60] h-[37px] box-border">
           <div className="flex items-center justify-center gap-2 max-w-7xl mx-auto w-full">
             <Sparkles className="w-3.5 h-3.5 text-gold animate-spin" style={{ animationDuration: '4s' }} />
-            <p className="font-mono text-[9px] sm:text-[10px] tracking-widest text-ivory/90 uppercase font-medium flex items-center justify-center flex-wrap gap-1">
-              <span>LIMITED SUNDAY MIDSUMMER FIRE FEASTS OPEN — </span>
+            <p className="font-mono text-[8px] sm:text-[10px] tracking-wider sm:tracking-widest text-ivory/90 uppercase font-medium flex items-center justify-center gap-1.5 whitespace-nowrap overflow-hidden">
+              <span>
+                <span className="hidden sm:inline">LIMITED SUNDAY </span>MIDSUMMER FIRE FEASTS OPEN —{' '}
+              </span>
               <button 
-                onClick={() => { setCurrentView('reservations'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                className="text-gold underline cursor-pointer font-bold hover:text-white transition-colors uppercase font-mono text-[9px] sm:text-[10px] tracking-widest bg-transparent border-none p-0 inline-block focus:outline-none"
+                onClick={() => { setCurrentView('fire-feast'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                className="text-gold underline cursor-pointer font-bold hover:text-white transition-colors uppercase font-mono text-[8px] sm:text-[10px] tracking-wider sm:tracking-widest bg-transparent border-none p-0 inline-block focus:outline-none"
               >
-                SECURE A CARD SEAT
+                <span className="hidden sm:inline">SECURE A CARD SEAT</span>
+                <span className="sm:hidden">SECURE SEAT</span>
               </button>
             </p>
             <Sparkles className="w-3.5 h-3.5 text-gold" />

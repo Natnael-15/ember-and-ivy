@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Calendar, User, Clock, Star, Gift, Compass, ShieldCheck, Mail, Sparkles, Check, Phone } from 'lucide-react';
 import { Reservation, PrivateDiningInquiry } from '../types';
 
-interface ReservationsSectionProps {}
+interface ReservationsSectionProps {
+  initialTab?: 'main-dining' | 'private-events' | 'fire-feast';
+}
 
-export default function ReservationsSection({}: ReservationsSectionProps) {
+export default function ReservationsSection({ initialTab = 'main-dining' }: ReservationsSectionProps) {
   // Main Dining State
   const [resData, setResData] = useState<Partial<Reservation>>({
     partySize: 2,
@@ -34,7 +36,38 @@ export default function ReservationsSection({}: ReservationsSectionProps) {
     submitted: false
   });
 
-  const [activeTab, setActiveTab] = useState<'main-dining' | 'private-events'>('main-dining');
+  // Midsummer Fire Feast State
+  const [feastData, setFeastData] = useState({
+    partySize: 2,
+    date: '2026-06-21',
+    session: 'twilight',
+    pairing: 'standard',
+    name: '',
+    email: '',
+    phone: '',
+    notes: '',
+    seatType: 'hearth'
+  });
+  const [isFeastBooked, setIsFeastBooked] = useState(false);
+  const [feastRefCode, setFeastRefCode] = useState('');
+
+  const [activeTab, setActiveTab] = useState<'main-dining' | 'private-events' | 'fire-feast'>(initialTab);
+
+  // Sync activeTab when initialTab changes
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
+
+  const handleFeastBookingSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!feastData.name || !feastData.email || !feastData.phone) {
+      alert('Kindly supply your Name, Email, and Phone number to register for this exclusive feast.');
+      return;
+    }
+    const code = `FF-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    setFeastRefCode(code);
+    setIsFeastBooked(true);
+  };
 
   const handleBookingSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,14 +112,12 @@ export default function ReservationsSection({}: ReservationsSectionProps) {
           </p>
         </div>
 
-        {/* Tab switcher: Dining vs Private Events */}
-        <div className="flex justify-center mb-12 max-w-md mx-auto">
-          <div className="bg-charcoal-light p-1 border border-ivory/5 w-full grid grid-cols-2 rounded-none">
+        {/* Tab switcher: Dining vs Fire Feast vs Private Events */}
+        <div className="flex justify-center mb-12 max-w-lg mx-auto">
+          <div className="bg-charcoal-light p-1 border border-ivory/5 w-full grid grid-cols-3 rounded-none">
             <button
-              onClick={() => {
-                setActiveTab('main-dining');
-              }}
-              className={`py-2.5 text-xs font-sans tracking-widest transition-colors cursor-pointer rounded-none ${
+              onClick={() => setActiveTab('main-dining')}
+              className={`py-2.5 text-[10px] sm:text-xs font-sans tracking-widest transition-colors cursor-pointer rounded-none ${
                 activeTab === 'main-dining' 
                   ? 'bg-gold text-charcoal font-bold' 
                   : 'text-ivory/50 hover:text-ivory'
@@ -95,10 +126,18 @@ export default function ReservationsSection({}: ReservationsSectionProps) {
               MAIN DINING
             </button>
             <button
-              onClick={() => {
-                setActiveTab('private-events');
-              }}
-              className={`py-2.5 text-xs font-sans tracking-widest transition-colors cursor-pointer rounded-none ${
+              onClick={() => setActiveTab('fire-feast')}
+              className={`py-2.5 text-[10px] sm:text-xs font-sans tracking-widest transition-colors cursor-pointer rounded-none ${
+                activeTab === 'fire-feast' 
+                  ? 'bg-gold text-charcoal font-bold' 
+                  : 'text-ivory/50 hover:text-ivory'
+              }`}
+            >
+              MIDSUMMER FEAST
+            </button>
+            <button
+              onClick={() => setActiveTab('private-events')}
+              className={`py-2.5 text-[10px] sm:text-xs font-sans tracking-widest transition-colors cursor-pointer rounded-none ${
                 activeTab === 'private-events' 
                   ? 'bg-gold text-charcoal font-bold' 
                   : 'text-ivory/50 hover:text-ivory'
@@ -489,6 +528,264 @@ export default function ReservationsSection({}: ReservationsSectionProps) {
                   >
                     Edit Inquiry details
                   </button>
+                </div>
+              )}
+            </div>
+
+          </div>
+        )}
+
+        {/* ==================== TAB 3: MIDSUMMER FIRE FEAST RESERVATIONS ==================== */}
+        {activeTab === 'fire-feast' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start animate-fade-in">
+            
+            {/* Guide & Booking policy details */}
+            <div className="lg:col-span-5 space-y-8">
+              <div className="bg-[#141414] border border-gold/25 p-8 relative overflow-hidden rounded-none">
+                <div className="absolute top-0 right-0 w-24 h-24 bg-gold/5 blur-xl pointer-events-none"></div>
+                <div className="flex items-center gap-1.5 mb-3">
+                  <Sparkles className="w-4 h-4 text-gold" />
+                  <span className="font-mono text-[9px] text-gold tracking-widest uppercase font-bold">Exclusive Seasonal Feast</span>
+                </div>
+                <h3 className="font-serif italic text-xl tracking-wide text-white font-light mb-4">Midsummer Fire Feast</h3>
+                <p className="font-sans text-xs text-ivory/70 leading-relaxed font-light mb-4 text-justify">
+                  A high-intensity progressive 6-course dining experience held strictly on select Sundays during the midsummer solstice period. Our dishes focus on sweet cherrywood combustion, charcoal slow-roasts, and fresh regional stone fruits.
+                </p>
+                <ul className="space-y-4 font-sans text-xs text-ivory/70 leading-relaxed font-light">
+                  <li className="flex items-start gap-2.5">
+                    <span className="w-1.5 h-1.5 bg-gold mt-2 shrink-0 rounded-none"></span>
+                    <span><strong>Admission:</strong> Included in the ticket is our 6-course Tasting menu. Cellar pairings can be pre-arranged or selected live.</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span className="w-1.5 h-1.5 bg-gold mt-2 shrink-0 rounded-none"></span>
+                    <span><strong>Timings:</strong> Sittings are held in two sessions: Afternoon (12:00 – 15:30) and Twilight (17:30 – 21:30). Sittings are strictly prompt.</span>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Event card detail */}
+              <div className="border border-white/5 p-8 flex flex-col justify-between h-[230px] bg-charcoal-light relative rounded-none">
+                <span className="font-sans text-[8px] text-ivory/40 uppercase tracking-widest block mb-2">GASTRONOMY OUTLINE</span>
+                <p className="font-serif italic text-sm text-ivory/80 leading-relaxed">
+                  “The feast utilizes raw live-coal embers to sear local venison and compress wild summer botanicals. A somatic, sensory journey that bridges heavy woods and fresh summer air.”
+                </p>
+                <div className="flex items-center gap-2 pt-4 border-t border-ivory/5 text-[9px] font-mono text-gold uppercase tracking-wider">
+                  <Star className="w-3.5 h-3.5 text-gold" style={{ strokeWidth: '1.5px' }} />
+                  <span>Limited Seat Allocation Network 2026</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Interactive Booking Form / Success Receipt */}
+            <div className="lg:col-span-7 bg-[#141414] border border-gold/15 p-8 md:p-10 rounded-none">
+              {!isFeastBooked ? (
+                <form onSubmit={handleFeastBookingSubmit} className="space-y-6">
+                  <p className="font-sans text-[10px] tracking-widest text-gold uppercase border-b border-ivory/5 pb-2">FEAST REGISTRATION PORTAL</p>
+                  
+                  {/* Grid fields */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Name */}
+                    <div>
+                      <label className="font-sans text-[10px] text-ivory/60 tracking-wider uppercase block mb-2">Guest Name</label>
+                      <input 
+                        type="text" 
+                        required
+                        value={feastData.name}
+                        onChange={(e) => setFeastData({...feastData, name: e.target.value})}
+                        placeholder="e.g. Vance Miller"
+                        className="w-full bg-[#0F0F0F] text-ivory font-sans text-xs px-4 py-3 border border-ivory/10 focus:outline-none focus:border-gold rounded-none"
+                      />
+                    </div>
+                    {/* Phone */}
+                    <div>
+                      <label className="font-sans text-[10px] text-ivory/60 tracking-wider uppercase block mb-2">Phone Number</label>
+                      <input 
+                        type="tel" 
+                        required
+                        value={feastData.phone}
+                        onChange={(e) => setFeastData({...feastData, phone: e.target.value})}
+                        placeholder="e.g. +44 7911 000"
+                        className="w-full bg-[#0F0F0F] text-ivory font-sans text-xs px-4 py-3 border border-ivory/10 focus:outline-none focus:border-gold rounded-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Email */}
+                    <div>
+                      <label className="font-sans text-[10px] text-ivory/60 tracking-wider uppercase block mb-2">Email Address</label>
+                      <input 
+                        type="email" 
+                        required
+                        value={feastData.email}
+                        onChange={(e) => setFeastData({...feastData, email: e.target.value})}
+                        placeholder="vance@miller.com"
+                        className="w-full bg-[#0F0F0F] text-ivory font-sans text-xs px-4 py-3 border border-ivory/10 focus:outline-none focus:border-gold rounded-none"
+                      />
+                    </div>
+                    {/* Date select */}
+                    <div>
+                      <label className="font-sans text-[10px] text-ivory/60 tracking-wider uppercase block mb-2">Feast Date</label>
+                      <select 
+                        value={feastData.date}
+                        onChange={(e) => setFeastData({...feastData, date: e.target.value})}
+                        className="w-full bg-[#0F0F0F] text-ivory font-mono text-xs px-3 py-3 border border-ivory/10 focus:outline-none focus:border-gold rounded-none"
+                      >
+                        <option value="2026-06-21" className="bg-charcoal text-white">Sunday, June 21 (Solstice Feast)</option>
+                        <option value="2026-06-28" className="bg-charcoal text-white">Sunday, June 28 (Midsummer Harvest)</option>
+                        <option value="2026-07-05" className="bg-charcoal text-white">Sunday, July 5 (High Summer Hearth)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {/* Guest Count */}
+                    <div>
+                      <label className="font-sans text-[10px] text-ivory/60 tracking-wider uppercase block mb-2">Guests count</label>
+                      <select 
+                        value={feastData.partySize}
+                        onChange={(e) => setFeastData({...feastData, partySize: parseInt(e.target.value)})}
+                        className="w-full bg-[#0F0F0F] text-ivory font-mono text-xs px-3 py-3 border border-ivory/10 focus:outline-none focus:border-gold rounded-none"
+                      >
+                        {[1, 2, 3, 4, 6].map((n) => (
+                          <option key={n} value={n} className="bg-charcoal text-white">{n} {n === 1 ? 'Guest' : 'Guests'}</option>
+                        ))}
+                      </select>
+                    </div>
+                    {/* Session slot */}
+                    <div>
+                      <label className="font-sans text-[10px] text-ivory/60 tracking-wider uppercase block mb-2">Feast Session</label>
+                      <select 
+                        value={feastData.session}
+                        onChange={(e) => setFeastData({...feastData, session: e.target.value})}
+                        className="w-full bg-[#0F0F0F] text-ivory font-mono text-xs px-3 py-3 border border-ivory/10 focus:outline-none focus:border-gold rounded-none"
+                      >
+                        <option value="afternoon" className="bg-charcoal text-white">Afternoon (12:00)</option>
+                        <option value="twilight" className="bg-charcoal text-white">Twilight (17:30)</option>
+                      </select>
+                    </div>
+                    {/* Wine Pairing preset */}
+                    <div>
+                      <label className="font-sans text-[10px] text-ivory/60 tracking-wider uppercase block mb-2">Wine Pairing add-on</label>
+                      <select 
+                        value={feastData.pairing}
+                        onChange={(e) => setFeastData({...feastData, pairing: e.target.value})}
+                        className="w-full bg-[#0F0F0F] text-ivory font-mono text-xs px-3 py-3 border border-ivory/10 focus:outline-none focus:border-gold rounded-none"
+                      >
+                        <option value="none" className="bg-charcoal text-white">None (Dry/A la Carte)</option>
+                        <option value="standard" className="bg-charcoal text-white">Sommelier Standard (+£95)</option>
+                        <option value="reserve" className="bg-charcoal text-white">Grand Cru Reserve (+£165)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Seat allocation preference */}
+                  <div>
+                    <label className="font-sans text-[10px] text-ivory/60 tracking-wider uppercase block mb-2">Feast Chamber Allocation</label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {[
+                        { id: 'hearth', name: 'THE CRUCIBLE HEARTH COUNTER', desc: 'Direct view of chef sears' },
+                        { id: 'alcove', name: 'MIDSUMMER IVY TERRACE', desc: 'Airy table in our heated garden' }
+                      ].map((s) => (
+                        <button
+                          key={s.id}
+                          type="button"
+                          onClick={() => setFeastData({...feastData, seatType: s.id})}
+                          className={`p-4 text-left border transition-all duration-300 flex flex-col justify-between rounded-none min-h-[80px] cursor-pointer ${
+                            feastData.seatType === s.id
+                              ? 'border-gold bg-[#0F0F0F] text-gold'
+                              : 'border-ivory/10 hover:border-ivory/20 text-ivory/70 hover:text-white'
+                          }`}
+                        >
+                          <span className="font-sans text-[9px] tracking-widest font-bold uppercase block">{s.name}</span>
+                          <span className="text-[9px] text-ivory/40 font-light mt-1">{s.desc}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Special notes */}
+                  <div>
+                    <label className="font-sans text-[10px] text-ivory/60 tracking-wider uppercase block mb-2">Dietary Notes & Special Requests</label>
+                    <textarea 
+                      rows={3}
+                      value={feastData.notes}
+                      onChange={(e) => setFeastData({...feastData, notes: e.target.value})}
+                      placeholder="Specify allergies, vegan menu options, or other requirements..."
+                      className="w-full bg-[#0F0F0F] text-ivory font-sans text-xs px-4 py-3 border border-ivory/10 focus:outline-[#CBB26A] focus:border-gold rounded-none"
+                    ></textarea>
+                  </div>
+
+                  {/* Submitting button */}
+                  <div className="pt-2">
+                    <button
+                      type="submit"
+                      className="w-full bg-gold hover:bg-ivory text-charcoal font-bold tracking-[0.25em] text-[11px] py-4 uppercase transition-colors rounded-none cursor-pointer"
+                    >
+                      REQUEST FEAST INVITATION
+                    </button>
+                  </div>
+
+                </form>
+              ) : (
+                /* Booked Success state (receipt card) */
+                <div id="booking-success-card" className="space-y-6 text-center py-6 animate-fade-in rounded-none">
+                  <div className="w-12 h-12 rounded-none bg-gold/10 border border-gold/40 flex items-center justify-center mx-auto mb-4">
+                    <Check className="w-6 h-6 text-gold" style={{ strokeWidth: '1px' }} />
+                  </div>
+                  
+                  <span className="font-sans text-[9px] tracking-[0.3em] text-gold uppercase block">INVITATION REQUESTED</span>
+                  <h3 className="font-serif text-3xl font-light text-white italic">Seat Reserved</h3>
+                  
+                  <p className="font-sans text-xs text-ivory/60 max-w-md mx-auto leading-relaxed">
+                    Pleasure hosting you for the Feast, <strong>{feastData.name}</strong>. A digital ledger verification link and event details map has been dispatched to <span className="text-gold underline">{feastData.email}</span>.
+                  </p>
+
+                  <div className="bg-[#0F0F0F] border border-ivory/5 p-6 max-w-sm mx-auto space-y-3 rounded-none">
+                    <p className="font-sans text-[8px] text-ivory/40 uppercase tracking-widest pl-1 border-b border-ivory/5 pb-1.5">Official Guest Card</p>
+                    <div className="flex justify-between text-xs font-mono">
+                      <span className="text-ivory/50">Feast Reference:</span>
+                      <span className="text-gold font-bold">{feastRefCode}</span>
+                    </div>
+                    <div className="flex justify-between text-xs font-mono">
+                      <span className="text-ivory/50">Party Size:</span>
+                      <span className="text-ivory">{feastData.partySize} Seated Feaster(s)</span>
+                    </div>
+                    <div className="flex justify-between text-xs font-mono">
+                      <span className="text-ivory/50">Chamber:</span>
+                      <span className="text-ivory uppercase">{feastData.seatType} counter</span>
+                    </div>
+                    <div className="flex justify-between text-xs font-mono">
+                      <span className="text-ivory/50">Date & Session:</span>
+                      <span className="text-ivory">{feastData.date} @ {feastData.session === 'afternoon' ? 'Afternoon (12:00)' : 'Twilight (17:30)'}</span>
+                    </div>
+                    <div className="flex justify-between text-xs font-mono">
+                      <span className="text-ivory/50">Wine Pairing Preset:</span>
+                      <span className="text-gold uppercase font-bold">{feastData.pairing}</span>
+                    </div>
+                  </div>
+
+                  <div className="pt-6">
+                    <button
+                      onClick={() => {
+                        setIsFeastBooked(false);
+                        setFeastData({
+                          partySize: 2,
+                          date: '2026-06-21',
+                          session: 'twilight',
+                          pairing: 'standard',
+                          name: '',
+                          email: '',
+                          phone: '',
+                          notes: '',
+                          seatType: 'hearth'
+                        });
+                      }}
+                      className="text-xs font-sans text-gold hover:text-ivory border-b border-gold uppercase tracking-[0.15em] pb-1 cursor-pointer"
+                    >
+                      Book Another Seating
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
